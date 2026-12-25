@@ -6,7 +6,7 @@ import streamlit as st
 
 from src.analytics.core import compute_breakeven_analysis, compute_city_night_vs_day, compute_kpis
 from src.analytics.questions import answer_all_12_questions
-from src.config import REPORTS_DIR
+from src.config import REPORTS_DIR, SQL_DIR
 from src.experiments.analysis import analyze_experiment
 from dashboard.styles.theme import kpi_card, page_header
 from dashboard.components.charts import fmt_inr, fmt_inr_exact
@@ -85,13 +85,13 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             ("P2 · Next 30 Days", "Introduce minimum basket & tier promos", "Replace flat NIGHT15 with 'Free delivery on orders ≥ ₹625' (full break-even threshold)", "Margin uplift"),
             ("P3 · Next 60 Days", "Re-test profitability by hour (00:00–04:00)", "Evaluate closing 02:00–04:00 in tier-2 stores where order count drops 76% vs midnight", "Cost flexibility"),
         ], columns=["Priority", "Action", "Execution Detail", "Est. 8-Week Impact"])
-        st.dataframe(actions, use_container_width=True, hide_index=True)
+        st.dataframe(actions, width='stretch', hide_index=True)
 
     with tab_q12:
         st.markdown("<div class='section-title'>All 12 Mandatory Business Questions (Reproducible SQL + Explanations)</div>", unsafe_allow_html=True)
         qs = answer_all_12_questions(data)
         summary_rows = [{"#": f"Q{q['number']:02d}", "Business Question": q["question"], "Verified Answer": q["answer"]} for q in qs]
-        st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(summary_rows), width='stretch', hide_index=True)
 
         st.markdown("---")
         for q in qs:
@@ -119,7 +119,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
                     data=cfo_pdf.read_bytes(),
                     file_name="zippto_night_owl_cfo_memo.pdf",
                     mime="application/pdf",
-                    use_container_width=True,
+                    width='stretch',
                 )
         with c2:
             if full_pdf.exists():
@@ -128,13 +128,17 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
                     data=full_pdf.read_bytes(),
                     file_name="zippto_night_owl_final_report.pdf",
                     mime="application/pdf",
-                    use_container_width=True,
+                    width='stretch',
                 )
 
         st.markdown("<div class='section-title'>PostgreSQL-Compatible SQL Repository</div>", unsafe_allow_html=True)
-        sql_dir = Path(__file__).resolve().parent.parent.parent / "sql"
-        if sql_dir.exists():
-            sql_files = sorted(sql_dir.glob("*.sql"))
-            sel_sql = st.selectbox("Inspect SQL File", options=[f.name for f in sql_files])
-            if sel_sql:
-                st.code((sql_dir / sel_sql).read_text(encoding="utf-8"), language="sql")
+        if SQL_DIR.exists():
+            sql_files = sorted(SQL_DIR.glob("*.sql"))
+            if sql_files:
+                sel_sql = st.selectbox("Inspect SQL File", options=[f.name for f in sql_files])
+                if sel_sql:
+                    st.code((SQL_DIR / sel_sql).read_text(encoding="utf-8"), language="sql")
+            else:
+                st.warning("No SQL files found in `sql/`.")
+        else:
+            st.warning("`sql/` directory is missing from the deployment.")

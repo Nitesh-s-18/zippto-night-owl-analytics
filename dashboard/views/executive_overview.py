@@ -90,7 +90,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
                 )
         fig_ord.update_layout(barmode="stack")
         style_fig(fig_ord, "Weekly Delivered Orders (Night vs Day)", height=340, xaxis_title="Week", yaxis_title="Orders")
-        st.plotly_chart(fig_ord, use_container_width=True)
+        st.plotly_chart(fig_ord, width='stretch')
 
     with col_r:
         fig_gmv = go.Figure()
@@ -108,7 +108,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
                     )
                 )
         style_fig(fig_gmv, "Weekly Gross GMV Trend (₹ Lakhs)", height=340, xaxis_title="Week", yaxis_title="GMV (₹ Lakhs)")
-        st.plotly_chart(fig_gmv, use_container_width=True)
+        st.plotly_chart(fig_gmv, width='stretch')
 
     # Row 2: City CM/order & Hourly CM/order
     col_l2, col_r2 = st.columns(2)
@@ -136,7 +136,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         fig_city.update_layout(barmode="group")
         fig_city.add_hline(y=0, line_color="#475569", line_width=1)
         style_fig(fig_city, "Contribution Margin / Order by City (₹)", height=340, yaxis_title="CM / Order (₹)")
-        st.plotly_chart(fig_city, use_container_width=True)
+        st.plotly_chart(fig_city, width='stretch')
 
     with col_r2:
         hr_ue = unit_economics_breakdown(df_filt, group_cols=["hour_ist", "hour_band"]).sort_values("hour_ist")
@@ -152,7 +152,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig_hr.add_hline(y=0, line_color="#475569", line_width=1)
         style_fig(fig_hr, "Hourly Contribution Margin / Order (IST)", height=340, xaxis_title="Hour of Day (IST)", yaxis_title="CM / Order (₹)")
-        st.plotly_chart(fig_hr, use_container_width=True)
+        st.plotly_chart(fig_hr, width='stretch')
 
     # Navigation guide cards
     st.markdown("<div class='section-title'>Filtered Summary Table (City × Hour Band)</div>", unsafe_allow_html=True)
@@ -177,6 +177,6 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             "On-Time %": "{:.2f}%",
             "Refund %": "{:.2f}%",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )

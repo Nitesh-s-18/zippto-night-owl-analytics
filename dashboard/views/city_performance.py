@@ -46,7 +46,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig_g.update_xaxes(range=[0, gmv_rank["net_gmv"].max() / 1e7 * 1.25])
         style_fig(fig_g, "Total Net GMV by City (Since Launch, ₹ Cr)", height=340, xaxis_title="Net GMV (₹ Cr)")
-        st.plotly_chart(fig_g, use_container_width=True)
+        st.plotly_chart(fig_g, width='stretch')
 
     with col_r:
         # Orders per store-night vs store alloc per order
@@ -64,7 +64,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig_d.update_yaxes(range=[0, sn_city["orders_per_sn"].max() * 1.25])
         style_fig(fig_d, "Night Order Density (Orders / Store-Night)", height=340, yaxis_title="Orders per Store-Night")
-        st.plotly_chart(fig_d, use_container_width=True)
+        st.plotly_chart(fig_d, width='stretch')
 
     # Interactive City Drill-Down (weekly CM/order)
     st.markdown("<div class='section-title'>Weekly Night CM/Order Trajectory by City</div>", unsafe_allow_html=True)
@@ -82,7 +82,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
     fig_wc.add_hline(y=0, line_color="#475569", line_width=1)
     style_fig(fig_wc, "Weekly Night Contribution Margin / Order by City (₹)", height=350, xaxis_title="Week", yaxis_title="CM / Order (₹)")
-    st.plotly_chart(fig_wc, use_container_width=True)
+    st.plotly_chart(fig_wc, width='stretch')
 
     # Store-level drilldown
     st.markdown("<div class='section-title'>Night-Enabled Store Drilldown (16 Stores)</div>", unsafe_allow_html=True)
@@ -115,6 +115,6 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             "Total CM (₹)": "₹{:,.0f}",
             "On-Time %": "{:.1f}%",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )

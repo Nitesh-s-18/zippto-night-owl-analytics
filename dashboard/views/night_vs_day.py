@@ -47,7 +47,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         ("CM Before Store Cost / Ord (₹)", f"₹{nk['cm_before_store_per_order']:.2f}", f"₹{dk['cm_before_store_per_order']:.2f}"),
         ("Full Contribution Margin / Ord (₹)", f"₹{nk['cm_per_order']:.2f}", f"₹{dk['cm_per_order']:.2f}"),
     ], columns=["Metric", "Night (00:00–04:00 IST)", "Day (04:00–23:59 IST)"])
-    st.dataframe(comp, use_container_width=True, hide_index=True)
+    st.dataframe(comp, width='stretch', hide_index=True)
 
     # Delivery time distribution & Hourly SLA
     col_l, col_r = st.columns(2)
@@ -64,7 +64,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         fig_dt.add_vline(x=10, line_dash="dash", line_color=PALETTE["day"], annotation_text="Day 10m")
         fig_dt.add_vline(x=15, line_dash="dash", line_color=PALETTE["night"], annotation_text="Night 15m")
         style_fig(fig_dt, "Delivery Time Distribution (Minutes)", height=360, xaxis_title="Delivered Minutes", yaxis_title="% of Orders")
-        st.plotly_chart(fig_dt, use_container_width=True)
+        st.plotly_chart(fig_dt, width='stretch')
 
     with col_r:
         hr = unit_economics_breakdown(src, group_cols=["hour_ist", "hour_band"]).sort_values("hour_ist")
@@ -89,7 +89,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             )
         )
         style_fig(fig_sla, "Hourly On-Time SLA % & Refund Rate (IST)", height=360, yaxis_title="Percentage (%)")
-        st.plotly_chart(fig_sla, use_container_width=True)
+        st.plotly_chart(fig_sla, width='stretch')
 
     # Weekly trend of night share and CM
     wk = unit_economics_breakdown(
@@ -106,4 +106,4 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
     fig_wk.add_hline(y=0, line_color="#475569", line_width=1)
     style_fig(fig_wk, "Weekly Contribution Margin per Order: Night vs Day (₹)", height=340, xaxis_title="Week", yaxis_title="CM / Order (₹)")
-    st.plotly_chart(fig_wk, use_container_width=True)
+    st.plotly_chart(fig_wk, width='stretch')

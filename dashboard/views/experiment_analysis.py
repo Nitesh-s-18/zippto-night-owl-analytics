@@ -69,7 +69,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             "Rel Lift %": "{:+.2f}%",
             "p-value": "{:.3e}",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 
@@ -108,7 +108,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             )
         )
         style_fig(fig_n, "Novelty Effect Check: Weekly Night Order Lift (%)", height=350, xaxis_title="Week", yaxis_title="Lift vs Control (%)")
-        st.plotly_chart(fig_n, use_container_width=True)
+        st.plotly_chart(fig_n, width='stretch')
         st.caption(f"**Novelty Test:** {nov['verdict']}")
 
     with col_r:
@@ -118,7 +118,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         fig_ce.add_trace(go.Bar(x=ce["city"], y=ce["ct_orders_per_user"], name="Control", marker_color=PALETTE["ctrl"]))
         fig_ce.update_layout(barmode="group")
         style_fig(fig_ce, "Night Orders / Assigned User by City", height=350, yaxis_title="Orders / User")
-        st.plotly_chart(fig_ce, use_container_width=True)
+        st.plotly_chart(fig_ce, width='stretch')
 
     st.markdown("<div class='section-title'>3. Experimental Limitations</div>", unsafe_allow_html=True)
     for lim in exp["limitations"]:

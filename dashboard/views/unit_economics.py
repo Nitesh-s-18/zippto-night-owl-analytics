@@ -83,7 +83,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             )
         )
         style_fig(fig_wf, "Night Order Unit Economics Bridge (₹ / Order)", height=380, yaxis_title="₹ per Order")
-        st.plotly_chart(fig_wf, use_container_width=True)
+        st.plotly_chart(fig_wf, width='stretch')
 
     with col_r:
         # Revenue & Cost Breakdown by Experiment Group (Night Orders)
@@ -108,7 +108,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             )
         fig_grp.update_layout(barmode="group")
         style_fig(fig_grp, "Night Revenue vs Cost Components by Experiment Group (₹/Ord)", height=380, yaxis_title="₹ per Order")
-        st.plotly_chart(fig_grp, use_container_width=True)
+        st.plotly_chart(fig_grp, width='stretch')
 
     # Break-even sensitivity analysis
     st.markdown("<div class='section-title'>Break-Even Analysis & Minimum Basket Thresholds</div>", unsafe_allow_html=True)
@@ -144,7 +144,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             "BE AOV Full (₹)": "₹{:,.0f}",
             "BE Ord / SN": "{:.1f}",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 
@@ -158,4 +158,4 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         hr_fig.add_trace(go.Scatter(x=[f"{int(h):02d}:00" for h in hr["hour_ist"]], y=hr["cm_per_order"], name="CM / Ord", mode="lines+markers", line=dict(color=PALETTE["navy"], width=2.5)))
         hr_fig.update_layout(barmode="relative")
         style_fig(hr_fig, "Filtered Net Revenue vs Total Cost per Order by Hour (IST)", height=360, yaxis_title="₹ / Order")
-        st.plotly_chart(hr_fig, use_container_width=True)
+        st.plotly_chart(hr_fig, width='stretch')

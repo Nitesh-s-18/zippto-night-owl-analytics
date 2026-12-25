@@ -59,7 +59,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         go.Scatter(x=df_fc["date"], y=df_fc["baseline_naive"], name="Seasonal Naive Baseline", mode="lines", line=dict(color=PALETTE["slate"], dash="dot", width=1.8))
     )
     style_fig(fig, "Daily Night Orders: Actuals (Wks 9–16) & 4-Week Forecast (Wks 17–20)", height=390, yaxis_title="Night Orders / Day")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     col_l, col_r = st.columns(2)
     with col_l:
@@ -69,7 +69,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         m_df.columns = ["Model", "MAE (ord/day)", "RMSE (ord/day)", "MAPE (%)"]
         st.dataframe(
             m_df.style.format({"MAE (ord/day)": "{:.2f}", "RMSE (ord/day)": "{:.2f}", "MAPE (%)": "{:.2f}%"}),
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )
 
@@ -84,7 +84,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
                 "Upper 95% PI": "{:,.0f}",
                 "Naive Baseline": "{:,.0f}",
             }),
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )
 
@@ -101,7 +101,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig_dow.update_yaxes(range=[0, dow["avg_night_orders"].max() * 1.2])
         style_fig(fig_dow, "Day-of-Week Night Demand Profile", height=320, yaxis_title="Avg Night Orders")
-        st.plotly_chart(fig_dow, use_container_width=True)
+        st.plotly_chart(fig_dow, width='stretch')
 
     # City-wise 4-week forecasts
     st.markdown("<div class='section-title'>City-Wise 4-Week Night Demand Projections</div>", unsafe_allow_html=True)
@@ -114,6 +114,6 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
     fig_cw.update_layout(barmode="stack")
     style_fig(fig_cw, "Projected Weekly Night Orders by City (Weeks 17–20)", height=340, yaxis_title="Forecast Orders")
-    st.plotly_chart(fig_cw, use_container_width=True)
+    st.plotly_chart(fig_cw, width='stretch')
 
     st.info(f"**Model Assumptions & Limitations:** {fc['caveat']}")

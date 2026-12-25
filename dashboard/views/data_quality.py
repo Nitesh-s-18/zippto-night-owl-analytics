@@ -51,7 +51,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig.update_yaxes(range=[0, dq["raw_total_rows"] * 1.14])
         style_fig(fig, "Before → After Record Count Pipeline", height=350, yaxis_title="Rows")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
     with col_r:
         cv = pd.DataFrame(dq["city_variant_breakdown"])
@@ -68,7 +68,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig_c.update_xaxes(range=[0, cv_corr["row_count"].max() * 1.25])
         style_fig(fig_c, "City Spelling Variants Corrected", height=350, xaxis_title="Raw Rows Corrected")
-        st.plotly_chart(fig_c, use_container_width=True)
+        st.plotly_chart(fig_c, width='stretch')
 
     # Critical insight callout on UTC + Refund +6h offset
     st.markdown(
@@ -95,7 +95,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         "ID", "Issue Description", "Action", "Affected Rows", "Rows Before", "Rows After",
         "Removed / Corrected", "Detection Methodology", "Cleaning Methodology", "Audit Notes",
     ]
-    st.dataframe(issues_df, use_container_width=True, hide_index=True)
+    st.dataframe(issues_df, width='stretch', hide_index=True)
 
     # Validation Checks
     st.markdown("<div class='section-title'>Post-Cleaning Verification Gates</div>", unsafe_allow_html=True)

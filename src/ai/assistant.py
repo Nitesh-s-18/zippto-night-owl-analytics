@@ -317,6 +317,20 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _get_config_value(key: str, default: str = "") -> str:
+    """Safely retrieve config from environment variables or Streamlit secrets."""
+    val = os.getenv(key, "").strip()
+    if val:
+        return val
+    try:
+        import streamlit as st
+        if key in st.secrets:
+            return str(st.secrets[key]).strip()
+    except Exception:
+        pass
+    return default
+
+
 def ask_data_assistant(
     question: str,
     grounded_context: Dict[str, Any],
@@ -324,7 +338,15 @@ def ask_data_assistant(
 ) -> Dict[str, Any]:
     """Answer user question using Gemini API (if key present) grounded in verified JSON facts,
     with automatic deterministic fallback."""
-    key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
+    if not question or not str(question).strip():
+        return {
+            "mode": "Deterministic Grounded Engine",
+            "answer": "Please enter a non-empty question about Zippto Night Owl metrics, profitability, cities, or the free-delivery experiment.",
+            "metrics": [],
+            "methodology": "Input validation guard.",
+        }
+
+    key = (api_key.strip() if api_key is not None else _get_config_value("GEMINI_API_KEY", ""))
     if not key:
         return _deterministic_answer(question, grounded_context)
 
@@ -332,7 +354,7 @@ def ask_data_assistant(
         import google.generativeai as genai
 
         genai.configure(api_key=key)
-        model_name = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+        model_name = _get_config_value("GEMINI_MODEL", "gemini-2.0-flash")
         model = genai.GenerativeModel(model_name)
 
         # Compact JSON summary for grounding

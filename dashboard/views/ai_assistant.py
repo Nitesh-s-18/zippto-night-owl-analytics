@@ -4,7 +4,7 @@ import os
 import pandas as pd
 import streamlit as st
 
-from src.ai.assistant import ask_data_assistant, build_grounded_context
+from src.ai.assistant import _get_config_value, ask_data_assistant, build_grounded_context
 from dashboard.styles.theme import page_header
 
 
@@ -19,14 +19,14 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         "Ask business questions in plain English. Every figure is retrieved live from Zippto's verified SQL/Python analytical layer — zero fabricated metrics.",
     )
 
-    api_key_set = bool(os.getenv("GEMINI_API_KEY", "").strip())
-    if api_key_set:
-        st.success("Connected to **Gemini API** (strictly grounded in verified JSON metrics).")
+    api_key = _get_config_value("GEMINI_API_KEY", "")
+    if api_key:
+        st.success("Connected to **Gemini API** (strictly grounded in verified JSON metrics; auto-falls back if API is unavailable).")
     else:
         st.info(
-            "**Deterministic Grounded Engine active** (no `GEMINI_API_KEY` set). "
+            "**Deterministic Grounded Engine active** (no `GEMINI_API_KEY` configured in environment or Streamlit Secrets). "
             "Every response is generated directly from live verified calculations without needing external credentials. "
-            "Set `GEMINI_API_KEY` in `.env` or Streamlit Cloud Secrets to enable natural-language Gemini synthesis."
+            "Optionally add `GEMINI_API_KEY` in **Streamlit Cloud → App settings → Secrets** to enable Gemini synthesis."
         )
 
     data_sig = f"{data['dq_summary']['delivered_orders_clean']}-{data['dq_summary']['total_store_nights']}"
@@ -46,7 +46,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
     p_cols = st.columns(4)
     clicked_prompt = None
     for idx, p in enumerate(presets):
-        if p_cols[idx % 4].button(p, key=f"preset_{idx}", use_container_width=True):
+        if p_cols[idx % 4].button(p, key=f"preset_{idx}", width='stretch'):
             clicked_prompt = p
 
     if "ai_chat_history" not in st.session_state:
@@ -56,7 +56,16 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
     active_q = clicked_prompt or user_q
 
     if active_q:
-        res = ask_data_assistant(active_q, ctx)
+        try:
+            res = ask_data_assistant(active_q, ctx, api_key=api_key)
+        except Exception as exc:
+            st.warning(f"AI Assistant encountered an unexpected issue ({type(exc).__name__}). Showing deterministic error guidance.")
+            res = {
+                "mode": "Error Guard",
+                "answer": f"Unable to process the query right now: `{exc}`. Please try one of the quick analytical prompts above.",
+                "metrics": [],
+                "methodology": "Graceful runtime error handling.",
+            }
         st.session_state.ai_chat_history.append({"q": active_q, "res": res})
 
     # Display chat history (newest at bottom)

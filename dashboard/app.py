@@ -26,7 +26,7 @@ st.set_page_config(
 
 from src.analytics.core import apply_filters, load_processed_data
 from src.cleaning.pipeline import run_cleaning_pipeline
-from src.config import PROCESSED_DIR
+from src.config import PROCESSED_DIR, RAW_DIR
 from dashboard.styles.theme import inject_theme
 from dashboard.components.filters import render_global_filters
 from dashboard.views import (
@@ -55,12 +55,25 @@ NAV_ITEMS = [
     ("CFO Decision Center", cfo_decision_center),
 ]
 
+REQUIRED_PROCESSED_FILES = [
+    "delivered_orders_clean.parquet",
+    "refunds_clean.parquet",
+    "cancelled_orders_clean.parquet",
+    "store_nights.parquet",
+    "data_quality_report.json",
+]
+
 
 @st.cache_data(show_spinner="Loading verified Zippto Night Owl dataset...")
 def get_data():
-    """Load processed data; auto-run cleaning pipeline on first deploy if parquet files are missing."""
-    parquet_file = PROCESSED_DIR / "delivered_orders_clean.parquet"
-    if not parquet_file.exists():
+    """Load processed data; auto-run cleaning pipeline if any required processed file is missing."""
+    missing_proc = [f for f in REQUIRED_PROCESSED_FILES if not (PROCESSED_DIR / f).exists()]
+    if missing_proc:
+        if not (RAW_DIR / "orders.csv").exists():
+            raise FileNotFoundError(
+                f"Missing processed files ({', '.join(missing_proc)}) and raw dataset ('{RAW_DIR / 'orders.csv'}'). "
+                "Ensure data/processed/*.parquet and data/raw/ are present in the deployed repository."
+            )
         run_cleaning_pipeline(save_outputs=True)
     return load_processed_data(PROCESSED_DIR)
 
@@ -85,7 +98,16 @@ def main():
         label_visibility="collapsed",
     )
 
-    data = get_data()
+    try:
+        data = get_data()
+    except FileNotFoundError as exc:
+        st.error(f"**Dataset Not Found:** {exc}")
+        st.info("Verify that `data/processed/*.parquet` and `data/raw/` are committed to GitHub and redeploy.")
+        st.stop()
+    except Exception as exc:
+        st.error(f"**Data Initialization Error:** {type(exc).__name__}: {exc}")
+        st.stop()
+
     filters = render_global_filters(data["delivered"])
 
     df_filt = apply_filters(

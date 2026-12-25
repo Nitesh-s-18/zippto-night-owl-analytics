@@ -71,7 +71,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             )
         fig_wk.add_vline(x=8.5, line_dash="dash", line_color=PALETTE["red"], annotation_text="Night Launch (Wk 9)")
         style_fig(fig_wk, "Daytime Orders / Customer by Cohort (Weeks 1–16)", height=360, xaxis_title="Week", yaxis_title="Day Orders / Customer")
-        st.plotly_chart(fig_wk, use_container_width=True)
+        st.plotly_chart(fig_wk, width='stretch')
 
     with col_r:
         fd = res["night_freq_distribution"]
@@ -86,7 +86,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         )
         fig_f.update_yaxes(range=[0, fd["customers"].max() * 1.2])
         style_fig(fig_f, "Night Order Frequency Distribution (Since Launch)", height=360, xaxis_title="Night Orders per Customer", yaxis_title="Customers")
-        st.plotly_chart(fig_f, use_container_width=True)
+        st.plotly_chart(fig_f, width='stretch')
 
     st.markdown("<div class='section-title'>Cohort Comparison Summary (Pre- vs Post-Launch)</div>", unsafe_allow_html=True)
     disp = res["cohort_summary"][[
@@ -107,7 +107,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
             "Day Repeat %": "{:.2f}%",
             "Night Ord/Cust": "{:.3f}",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 
@@ -118,4 +118,4 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         fig_cc.add_trace(go.Bar(x=cc["city"], y=cc[cohort], name=cohort, marker_color=color))
     fig_cc.update_layout(barmode="group")
     style_fig(fig_cc, "Change in Daytime Orders / Customer (Post − Pre) by City", height=320, yaxis_title="Δ Day Orders / Customer")
-    st.plotly_chart(fig_cc, use_container_width=True)
+    st.plotly_chart(fig_cc, width='stretch')

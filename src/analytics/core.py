@@ -9,20 +9,51 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import PROCESSED_DIR, load_cost_sheet
+from src.config import PROCESSED_DIR, RAW_DIR, load_cost_sheet
+
+
+def _load_dim_csv(processed_dir, processed_name: str, raw_name: str) -> pd.DataFrame:
+    """Load dimension CSV from processed/ if present, otherwise from tracked raw/ directory.
+
+    This guarantees cloud deployments work immediately even when regenerable
+    `data/processed/*.csv` exports are gitignored.
+    """
+    p_path = processed_dir / processed_name
+    if p_path.exists():
+        return pd.read_csv(p_path)
+    r_path = RAW_DIR / raw_name
+    if r_path.exists():
+        return pd.read_csv(r_path)
+    raise FileNotFoundError(
+        f"Missing required dimension file: checked '{p_path}' and '{r_path}'."
+    )
 
 
 def load_processed_data(processed_dir=PROCESSED_DIR) -> Dict[str, Any]:
     """Load cleaned parquet/CSV tables and DQ summary JSON."""
+    required_processed = [
+        "delivered_orders_clean.parquet",
+        "refunds_clean.parquet",
+        "cancelled_orders_clean.parquet",
+        "store_nights.parquet",
+        "data_quality_report.json",
+    ]
+    missing = [f for f in required_processed if not (processed_dir / f).exists()]
+    if missing:
+        raise FileNotFoundError(
+            f"Missing processed runtime files in '{processed_dir}': {', '.join(missing)}. "
+            "Run `python -m src.cleaning.pipeline` to regenerate them."
+        )
+
     delivered = pd.read_parquet(processed_dir / "delivered_orders_clean.parquet")
     refunds = pd.read_parquet(processed_dir / "refunds_clean.parquet")
     cancelled = pd.read_parquet(processed_dir / "cancelled_orders_clean.parquet")
     store_nights = pd.read_parquet(processed_dir / "store_nights.parquet")
-    customers = pd.read_csv(processed_dir / "customers_clean.csv")
-    stores = pd.read_csv(processed_dir / "stores_clean.csv")
-    riders = pd.read_csv(processed_dir / "riders_clean.csv")
-    experiment = pd.read_csv(processed_dir / "experiment_assignment_clean.csv")
-    rider_costs = pd.read_csv(processed_dir / "cost_rider_by_hour.csv")
+    customers = _load_dim_csv(processed_dir, "customers_clean.csv", "customers.csv")
+    stores = _load_dim_csv(processed_dir, "stores_clean.csv", "stores.csv")
+    riders = _load_dim_csv(processed_dir, "riders_clean.csv", "riders.csv")
+    experiment = _load_dim_csv(processed_dir, "experiment_assignment_clean.csv", "experiment_assignment.csv")
+    rider_costs = _load_dim_csv(processed_dir, "cost_rider_by_hour.csv", "cost_rider_by_hour.csv")
     with open(processed_dir / "data_quality_report.json", "r", encoding="utf-8") as f:
         dq_summary = json.load(f)
     cost_sheet = load_cost_sheet()

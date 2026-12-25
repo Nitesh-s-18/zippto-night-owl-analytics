@@ -99,11 +99,26 @@ streamlit run dashboard/app.py
 Copy `.env.example` to `.env` and add `GEMINI_API_KEY` if you want LLM synthesis in the **AI Data Assistant**. Without a key, the built-in **Deterministic Grounded Engine** serves exact, verified answers automatically.
 
 ## Deploying to Streamlit Community Cloud
-1. Push this repository to a **public GitHub repository**.
-2. Go to [share.streamlit.io](https://share.streamlit.io) → **New app**.
-3. Select the repository, branch `main`, and main file path `dashboard/app.py`.
-4. (Optional) Add `GEMINI_API_KEY` under **App settings → Secrets**.
-5. Deploy — the dashboard opens publicly without requiring visitors to log in!
+
+| Setting | Value |
+|---|---|
+| Platform | Streamlit Community Cloud ([share.streamlit.io](https://share.streamlit.io)) |
+| Repository | `Nitesh-s-18/zippto-night-owl-analytics` |
+| Branch | `main` |
+| Main file path | `dashboard/app.py` |
+| Python version | `3.11` or `3.12` (recommended; compatible with 3.11–3.13) |
+
+**Steps:**
+1. Open [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+2. Click **Create app** → **Yup, I have an app**.
+3. Select repository `Nitesh-s-18/zippto-night-owl-analytics`, branch `main`, and main file path `dashboard/app.py`.
+4. *(Optional)* Under **Advanced settings → Secrets**, add:
+   ```toml
+   GEMINI_API_KEY = "your_gemini_api_key_here"
+   GEMINI_MODEL = "gemini-2.0-flash"
+   ```
+   *(If omitted, the dashboard runs completely normally using the built-in Deterministic Grounded Engine — no API key or database server is required!)*
+5. Click **Deploy!** — the app opens publicly without requiring visitors to log in.
 
 ---
 
