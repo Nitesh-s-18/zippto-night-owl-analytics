@@ -1,0 +1,286 @@
+{
+  "raw_total_rows": 340249,
+  "raw_status_counts": {
+    "DELIVERED": 321328,
+    "REFUNDED": 10128,
+    "CANCELLED": 8793
+  },
+  "raw_source_counts": {
+    "app": 238025,
+    "legacy_pos": 102224
+  },
+  "raw_utc_rows": 102224,
+  "raw_ist_app_rows": 238025,
+  "raw_source_ts_mismatch": 0,
+  "raw_exact_full_duplicates": 1133,
+  "duplicate_rows_removed": 3702,
+  "duplicate_order_ids_unique": 3702,
+  "duplicate_rows_excluding_test": 3685,
+  "dup_mismatches_after_norm": {},
+  "dup_breakdown_by_status": [
+    {
+      "status": "CANCELLED",
+      "is_test": false,
+      "removed_duplicates": 101
+    },
+    {
+      "status": "CANCELLED",
+      "is_test": true,
+      "removed_duplicates": 1
+    },
+    {
+      "status": "DELIVERED",
+      "is_test": false,
+      "removed_duplicates": 3461
+    },
+    {
+      "status": "DELIVERED",
+      "is_test": true,
+      "removed_duplicates": 16
+    },
+    {
+      "status": "REFUNDED",
+      "is_test": false,
+      "removed_duplicates": 123
+    }
+  ],
+  "raw_test_rows": 917,
+  "test_rows_removed_after_dedup": 900,
+  "city_spelling_corrections": 102359,
+  "raw_city_variants_count": 13,
+  "city_variant_breakdown": [
+    {
+      "city": "Bengaluru",
+      "city_clean": "Bengaluru",
+      "row_count": 80300,
+      "was_corrected": false
+    },
+    {
+      "city": "bengaluru ",
+      "city_clean": "Bengaluru",
+      "row_count": 11624,
+      "was_corrected": true
+    },
+    {
+      "city": "Bangalore",
+      "city_clean": "Bengaluru",
+      "row_count": 11578,
+      "was_corrected": true
+    },
+    {
+      "city": "BLR",
+      "city_clean": "Bengaluru",
+      "row_count": 11501,
+      "was_corrected": true
+    },
+    {
+      "city": "Gurugram",
+      "city_clean": "Gurugram",
+      "row_count": 42640,
+      "was_corrected": false
+    },
+    {
+      "city": "Gurgaon",
+      "city_clean": "Gurugram",
+      "row_count": 9228,
+      "was_corrected": true
+    },
+    {
+      "city": "gurugram",
+      "city_clean": "Gurugram",
+      "row_count": 9088,
+      "was_corrected": true
+    },
+    {
+      "city": "Hyderabad",
+      "city_clean": "Hyderabad",
+      "row_count": 42111,
+      "was_corrected": false
+    },
+    {
+      "city": "hyderabad ",
+      "city_clean": "Hyderabad",
+      "row_count": 9041,
+      "was_corrected": true
+    },
+    {
+      "city": "Hyd",
+      "city_clean": "Hyderabad",
+      "row_count": 9035,
+      "was_corrected": true
+    },
+    {
+      "city": "Mumbai",
+      "city_clean": "Mumbai",
+      "row_count": 72839,
+      "was_corrected": false
+    },
+    {
+      "city": "Bombay",
+      "city_clean": "Mumbai",
+      "row_count": 15687,
+      "was_corrected": true
+    },
+    {
+      "city": "mumbai",
+      "city_clean": "Mumbai",
+      "row_count": 15577,
+      "was_corrected": true
+    }
+  ],
+  "raw_missing_counts": {
+    "order_id": 0,
+    "customer_id": 0,
+    "store_id": 0,
+    "rider_id": 0,
+    "city": 0,
+    "created_at": 0,
+    "source_system": 0,
+    "status": 0,
+    "gmv": 0,
+    "discount": 0,
+    "delivery_fee": 0,
+    "promo_code": 280899,
+    "promised_minutes": 0,
+    "delivered_minutes": 18921,
+    "is_test": 0
+  },
+  "raw_discount_gt_gmv": 10299,
+  "clean_discount_gt_gmv": 0,
+  "utc_misclassified_night_as_day_all_raw": 10206,
+  "utc_misclassified_day_as_night_all_raw": 7504,
+  "refund_rows_clean": 10005,
+  "refund_rows_raw": 10128,
+  "refund_band_shifted_if_naive": 4303,
+  "refund_launch_shifted_if_naive": 33,
+  "cancelled_rows_clean": 8661,
+  "delivered_orders_clean": 316981,
+  "delivered_since_launch": 173726,
+  "night_orders_since_launch": 29343,
+  "day_orders_since_launch": 144383,
+  "total_store_nights": 896,
+  "active_store_nights": 896,
+  "zero_order_store_nights": 0,
+  "total_expected_night_store_cost": 2060800.0,
+  "total_allocated_night_store_cost": 2060800.0,
+  "issues": [
+    {
+      "issue_id": "DQ-01",
+      "issue": "Duplicate order_id records (cross-system retries / dual writes)",
+      "affected_rows": 3702,
+      "detection_method": "Grouped by order_id across raw orders.csv; compared all columns after UTC->IST conversion and city normalization (0 value mismatches).",
+      "cleaning_method": "Deterministic deduplication on order_id keeping 'app' source_system over 'legacy_pos' (max 2 copies per order_id).",
+      "rows_before": 340249,
+      "rows_after": 336547,
+      "rows_removed_or_corrected": 3702,
+      "action_type": "Removed",
+      "notes": "1,133 exact full-row duplicates and 2,569 cross-system duplicates (differing only in raw city spelling or UTC vs IST timestamp format). Removing test orders first yields 3,685 non-test duplicates."
+    },
+    {
+      "issue_id": "DQ-02",
+      "issue": "Mixed UTC and IST timestamps (source_system = legacy_pos)",
+      "affected_rows": 102224,
+      "detection_method": "Checked source_system == 'legacy_pos' and ISO-8601 trailing 'Z' indicator (0 mismatches between source_system and timestamp format).",
+      "cleaning_method": "Converted UTC rows to Asia/Kolkata (+05:30) using timezone-aware parsing; localized 'app' rows directly as Asia/Kolkata without double-shifting.",
+      "rows_before": 340249,
+      "rows_after": 340249,
+      "rows_removed_or_corrected": 102224,
+      "action_type": "Corrected",
+      "notes": "Correcting UTC->IST fixed 10,206 night orders wrongly appearing in Day and 7,504 day orders wrongly appearing in Night (across all raw legacy_pos rows)."
+    },
+    {
+      "issue_id": "DQ-03",
+      "issue": "City spelling, casing, and trailing-whitespace inconsistencies",
+      "affected_rows": 102359,
+      "detection_method": "Audited distinct raw city strings (13 variants vs 4 canonical cities in stores/customers/riders) and cross-checked store_id, rider_id, customer_id city mappings (0 mismatches post-normalization).",
+      "cleaning_method": "Stripped whitespace, lowercased, and mapped aliases (Bangalore/BLR -> Bengaluru, Bombay -> Mumbai, Gurgaon -> Gurugram, Hyd -> Hyderabad).",
+      "rows_before": 340249,
+      "rows_after": 340249,
+      "rows_removed_or_corrected": 102359,
+      "action_type": "Corrected",
+      "notes": "All 13 raw city variants cleanly resolved to 4 canonical cities with 100% agreement against store, rider, and customer dimension tables."
+    },
+    {
+      "issue_id": "DQ-04",
+      "issue": "Internal QA test orders (is_test = True, customer_id = C_TEST_QA)",
+      "affected_rows": 917,
+      "detection_method": "Flagged is_test == True, order_id prefix 'T', customer_id == 'C_TEST_QA', and anomalous GMV = \u20b91.00 (which also caused all 160 raw Discount > GMV records).",
+      "cleaning_method": "Excluded all test orders from business analytics after deduplication and archived them separately for audit traceability.",
+      "rows_before": 336547,
+      "rows_after": 335647,
+      "rows_removed_or_corrected": 900,
+      "action_type": "Removed",
+      "notes": "917 raw test rows (900 unique after deduplication; 17 test rows were also duplicates)."
+    },
+    {
+      "issue_id": "DQ-05",
+      "issue": "Refunds stored as separate negative GMV rows (status = REFUNDED, '-R' suffix)",
+      "affected_rows": 10005,
+      "detection_method": "Identified status == 'REFUNDED', order_id ending in '-R', negative GMV, null delivered_minutes, and timestamp offset of exactly +6 hours from the original order.",
+      "cleaning_method": "Separated from delivered orders so they are never double-counted as order volume; linked via base_order_id to attribute refunds to the original order's IST hour band and launch window.",
+      "rows_before": 335647,
+      "rows_after": 316981,
+      "rows_removed_or_corrected": 10005,
+      "action_type": "Separated & Linked",
+      "notes": "Naive hour-band classification on refund posting timestamps would misattribute 4,303 refunds across Night/Day and 33 across pre/post launch!"
+    },
+    {
+      "issue_id": "DQ-06",
+      "issue": "Cancelled orders excluded from delivered order metrics",
+      "affected_rows": 8661,
+      "detection_method": "Filtered status == 'CANCELLED' (all have null delivered_minutes).",
+      "cleaning_method": "Excluded from delivered orders and unit economics; stored separately in cancelled_orders audit table.",
+      "rows_before": 325642,
+      "rows_after": 316981,
+      "rows_removed_or_corrected": 8661,
+      "action_type": "Excluded",
+      "notes": "Preserves exact separation between fulfilled revenue-bearing orders and cancellations."
+    },
+    {
+      "issue_id": "DQ-07",
+      "issue": "Missing values in promo_code and delivered_minutes",
+      "affected_rows": 18921,
+      "detection_method": "Null audit across all 15 columns of orders.csv.",
+      "cleaning_method": "Verified all null delivered_minutes belong strictly to REFUNDED (10,128) and CANCELLED (8,793) rows \u2014 0 nulls in delivered orders. Kept null promo_code as NULL (no promo applied).",
+      "rows_before": 340249,
+      "rows_after": 316981,
+      "rows_removed_or_corrected": 0,
+      "action_type": "Validated",
+      "notes": "promo_code has 280,899 expected nulls (organic orders without promo). Zero nulls in customer_id, store_id, rider_id, gmv, discount, delivery_fee."
+    },
+    {
+      "issue_id": "DQ-08",
+      "issue": "Foreign-key integrity & Discount > GMV anomalies",
+      "affected_rows": 917,
+      "detection_method": "Anti-joined orders against customers.csv, stores.csv, riders.csv, and experiment_assignment.csv; checked discount > gmv and negative numeric ranges.",
+      "cleaning_method": "All 917 unmatched customer_id rows and all 160 Discount > GMV rows belonged exclusively to C_TEST_QA test orders. Removing test orders resolved 100% of FK and discount anomalies.",
+      "rows_before": 340249,
+      "rows_after": 316981,
+      "rows_removed_or_corrected": 0,
+      "action_type": "Resolved via DQ-04",
+      "notes": "Post-cleaning: 0 unknown customer_id, 0 unknown store_id, 0 unknown rider_id, 0 Discount > GMV anomalies."
+    }
+  ],
+  "waterfall": [
+    {
+      "stage": "Raw orders.csv",
+      "rows": 340249
+    },
+    {
+      "stage": "After deduplication",
+      "rows": 336547
+    },
+    {
+      "stage": "After removing test orders",
+      "rows": 335647
+    },
+    {
+      "stage": "After separating refunds",
+      "rows": 325642
+    },
+    {
+      "stage": "Final delivered orders",
+      "rows": 316981
+    }
+  ]
+}

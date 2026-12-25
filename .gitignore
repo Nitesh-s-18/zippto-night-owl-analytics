@@ -1,0 +1,23 @@
+# Secrets & environment
+.env
+*.key
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large regenerable local SQLite / CSV exports (keep small parquet + audit JSON for instant Streamlit Cloud startup!)
+data/processed/*.db
+data/processed/*.csv
