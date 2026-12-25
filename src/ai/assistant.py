@@ -13,6 +13,7 @@ Strict anti-hallucination design:
 
 import os
 import json
+import re
 from typing import Any, Dict, List, Optional
 import pandas as pd
 
@@ -119,29 +120,12 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
     m_aov = exp_map.get("Night AOV (₹ / Order)", {})
     m_cm = exp_map.get("Night CM Before Store / User (₹)", {})
 
-    if any(k in q for k in ["lose", "losing", "unprofit", "why", "profit", "margin", "money", "cost"]):
-        return {
-            "mode": "Deterministic Grounded Engine",
-            "answer": (
-                f"**Why night orders are losing money (Weeks 9–16, fully allocated):**\n\n"
-                f"Night operations lost **₹{abs(nk['contribution_margin']):,.0f}** in total (**₹{nk['cm_per_order']:,.2f} per order** across {nk['orders']:,} orders), "
-                f"compared to **+₹{dk['cm_per_order']:,.2f} per order** during the day.\n\n"
-                f"Three structural drivers explain the gap:\n"
-                f"1. **Higher night rider cost:** ₹{nk['rider_cost']/nk['orders']:,.2f}/order at night (00:00–04:00) vs ₹{dk['rider_cost']/dk['orders']:,.2f}/order daytime.\n"
-                f"2. **Lower night basket size (AOV):** ₹{nk['aov']:,.2f} vs ₹{dk['aov']:,.2f} daytime — producing less 22% gross margin per order (₹{nk['gross_margin_goods']/nk['orders']:,.2f} vs ₹{dk['gross_margin_goods']/dk['orders']:,.2f}).\n"
-                f"3. **Fixed store-night overhead:** {dq['total_store_nights']} store-nights × ₹2,300 = **₹{nk['night_store_cost']:,.0f}** (**₹{nk['night_store_cost']/nk['orders']:,.2f}/order**). Even *before* fixed store costs, variable Night CM is only **₹{nk['cm_before_store_per_order']:,.2f}/order**.\n"
-                f"4. **Waived delivery fees:** Half of users paid ₹0 instead of ₹25, reducing average fee collected to ₹{nk['delivery_fee']/nk['orders']:,.2f}/order."
-            ),
-            "metrics": [
-                {"label": "Night CM / Order", "value": f"₹{nk['cm_per_order']:,.2f}"},
-                {"label": "Night CM Before Store / Order", "value": f"₹{nk['cm_before_store_per_order']:,.2f}"},
-                {"label": "Fixed Store Cost / Order", "value": f"₹{nk['night_store_cost']/nk['orders']:,.2f}"},
-                {"label": "Break-even AOV (Full)", "value": f"₹{be['breakeven_aov_fully_allocated']:,.0f}"},
-            ],
-            "methodology": "Source: `delivered_orders_clean` + `store_nights` (16 stores × 56 nights × ₹2,300). Formula: 22%×(GMV−Discount)+Delivery Fee−Rider−₹7−Store Allocation.",
-        }
+    def _has(*terms: str) -> bool:
+        return any(re.search(r"\b" + re.escape(t) + r"\b", q) for t in terms)
 
-    if any(k in q for k in ["city", "cities", "worst", "best city", "bengaluru", "mumbai", "gurugram", "hyderabad"]):
+    # Order matters: match specific intents (city, experiment, hour, cross-day,
+    # forecast, DQ, CFO) BEFORE generic "profit"/"margin"/"why" fallback checks!
+    if _has("city", "cities", "bengaluru", "mumbai", "gurugram", "hyderabad", "bangalore", "bombay", "gurgaon"):
         best_c = cn[0]
         worst_c = cn[-1]
         lines = "\n".join(
@@ -164,7 +148,7 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
             "methodology": "Source: `unit_economics_breakdown(group_cols=['city', 'hour_band'])` with full `store_nights` grid per city.",
         }
 
-    if any(k in q for k in ["free delivery", "experiment", "control", "lift", "waive", "a/b", "ab test", "novelty"]):
+    if _has("free delivery", "experiment", "control", "lift", "waive", "waived", "a/b", "ab test", "novelty"):
         fin = exp["financial_impact"]
         return {
             "mode": "Deterministic Grounded Engine",
@@ -185,7 +169,7 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
             "methodology": "Intent-to-Treat over all 42,000 assigned users in `experiment_assignment.csv`; Chi-square, Welch's t-test, and 1,500-resample bootstrap 95% CIs.",
         }
 
-    if any(k in q for k in ["hour", "time", "slot", "peak", "midnight", "3 am", "2 am", "1 am"]):
+    if _has("hour", "hours", "slot", "peak", "midnight", "1 am", "2 am", "3 am", "00:00", "01:00", "02:00", "03:00"):
         bh, wh = ctx["best_hour"], ctx["worst_hour"]
         bnh, wnh = ctx["best_night_hour"], ctx["worst_night_hour"]
         return {
@@ -205,7 +189,7 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
             "methodology": "Source: `compute_hourly_economics()` using IST-converted timestamps and `cost_rider_by_hour.csv`.",
         }
 
-    if any(k in q for k in ["daytime", "cross", "habit", "active", "spillover", "cohort", "retention", "repeat"]):
+    if _has("daytime", "cross-day", "cross day", "habit", "habits", "spillover", "cohort", "retention", "repeat"):
         summ = {r["cohort"]: r for r in cross["summary"]}
         na, do = summ["Night-Active"], summ["Day-Only"]
         t = cross["tests"]
@@ -230,7 +214,7 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
             "methodology": "Source: `analyze_cross_day_behaviour()` comparing Weeks 1–8 vs Weeks 9–16 daytime orders across Night-Active vs Day-Only cohorts.",
         }
 
-    if any(k in q for k in ["cfo", "recommend", "should", "do", "action", "decision", "continue", "shut", "stop"]):
+    if _has("cfo", "recommend", "recommendation", "should", "action", "decision", "continue", "shut", "stop"):
         best_c = cn[0]
         worst_c = cn[-1]
         return {
@@ -253,7 +237,7 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
             "methodology": "Synthesized from Unit Economics, Free-Delivery Experiment, City P&L, and Cross-Day Cohort results.",
         }
 
-    if any(k in q for k in ["forecast", "predict", "next 4", "future", "week 17", "demand"]):
+    if _has("forecast", "predict", "prediction", "next 4", "future", "week 17", "demand"):
         fc = ctx["forecast"]
         total_4w = sum(r["forecast_orders"] for r in fc["total_weekly_forecast"])
         lines = "\n".join(
@@ -275,7 +259,7 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
             "methodology": "Temporal holdout: Train Weeks 9–14 (42 days), Test Weeks 15–16 (14 days).",
         }
 
-    if any(k in q for k in ["clean", "quality", "duplicate", "utc", "refund", "test"]):
+    if _has("clean", "cleaned", "cleaning", "quality", "data-quality", "duplicate", "duplicates", "utc", "refund", "refunds", "test"):
         return {
             "mode": "Deterministic Grounded Engine",
             "answer": (
@@ -294,6 +278,29 @@ def _deterministic_answer(question: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
                 {"label": "UTC Rows Fixed", "value": f"{dq['raw_utc_rows']:,}"},
             ],
             "methodology": "Source: `data/processed/data_quality_report.json` generated deterministically by `src/cleaning/pipeline.py`.",
+        }
+
+    # Generic unit economics / profitability loss explanation (checked after specific intents)
+    if _has("lose", "losing", "loss", "losses", "unprofitable", "profit", "profitable", "profitability", "margin", "money", "cost", "costs"):
+        return {
+            "mode": "Deterministic Grounded Engine",
+            "answer": (
+                f"**Why night orders are losing money (Weeks 9–16, fully allocated):**\n\n"
+                f"Night operations lost **₹{abs(nk['contribution_margin']):,.0f}** in total (**₹{nk['cm_per_order']:,.2f} per order** across {nk['orders']:,} orders), "
+                f"compared to **+₹{dk['cm_per_order']:,.2f} per order** during the day.\n\n"
+                f"Three structural drivers explain the gap:\n"
+                f"1. **Higher night rider cost:** ₹{nk['rider_cost']/nk['orders']:,.2f}/order at night (00:00–04:00) vs ₹{dk['rider_cost']/dk['orders']:,.2f}/order daytime.\n"
+                f"2. **Lower night basket size (AOV):** ₹{nk['aov']:,.2f} vs ₹{dk['aov']:,.2f} daytime — producing less 22% gross margin per order (₹{nk['gross_margin_goods']/nk['orders']:,.2f} vs ₹{dk['gross_margin_goods']/dk['orders']:,.2f}).\n"
+                f"3. **Fixed store-night overhead:** {dq['total_store_nights']} store-nights × ₹2,300 = **₹{nk['night_store_cost']:,.0f}** (**₹{nk['night_store_cost']/nk['orders']:,.2f}/order**). Even *before* fixed store costs, variable Night CM is only **₹{nk['cm_before_store_per_order']:,.2f}/order**.\n"
+                f"4. **Waived delivery fees:** Half of users paid ₹0 instead of ₹25, reducing average fee collected to ₹{nk['delivery_fee']/nk['orders']:,.2f}/order."
+            ),
+            "metrics": [
+                {"label": "Night CM / Order", "value": f"₹{nk['cm_per_order']:,.2f}"},
+                {"label": "Night CM Before Store / Order", "value": f"₹{nk['cm_before_store_per_order']:,.2f}"},
+                {"label": "Fixed Store Cost / Order", "value": f"₹{nk['night_store_cost']/nk['orders']:,.2f}"},
+                {"label": "Break-even AOV (Full)", "value": f"₹{be['breakeven_aov_fully_allocated']:,.0f}"},
+            ],
+            "methodology": "Source: `delivered_orders_clean` + `store_nights` (16 stores × 56 nights × ₹2,300). Formula: 22%×(GMV−Discount)+Delivery Fee−Rider−₹7−Store Allocation.",
         }
 
     # Fallback: refuse to fabricate for out-of-scope questions!

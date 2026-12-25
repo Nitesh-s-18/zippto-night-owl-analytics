@@ -13,7 +13,7 @@ from src.analytics.core import apply_filters, compute_kpis, load_processed_data
 from src.analytics.questions import answer_all_12_questions
 from src.experiments.analysis import analyze_experiment
 from src.forecasting.demand import run_demand_forecast
-from src.database.db import run_sql
+from src.database.db import ensure_database, run_sql
 
 
 @pytest.fixture(scope="module")
@@ -144,22 +144,25 @@ def test_filters_consistency(data):
 
 
 def test_all_12_questions_and_sql_reconcile(data):
+    engine = ensure_database()
     qs = answer_all_12_questions(data)
     assert len(qs) == 12
     q_map = {q["number"]: q for q in qs}
 
-    sql_q1 = int(run_sql("SELECT COUNT(*) AS n FROM delivered_orders")["n"].iloc[0])
+    sql_q1 = int(run_sql("SELECT COUNT(*) AS n FROM delivered_orders", engine=engine)["n"].iloc[0])
     assert q_map[1]["numeric"]["delivered_orders"] == sql_q1
 
     sql_q3 = run_sql(
-        "SELECT SUM(CASE WHEN hour_band='Night' THEN 1 ELSE 0 END) AS night_n, COUNT(*) AS tot FROM delivered_orders WHERE since_launch=1"
+        "SELECT SUM(CASE WHEN hour_band='Night' THEN 1 ELSE 0 END) AS night_n, COUNT(*) AS tot FROM delivered_orders WHERE since_launch=1",
+        engine=engine,
     ).iloc[0]
     assert q_map[3]["numeric"]["night_orders"] == int(sql_q3["night_n"])
     assert q_map[3]["numeric"]["total_orders"] == int(sql_q3["tot"])
 
     sql_q8 = run_sql(
         "WITH c AS (SELECT customer_id, COUNT(*) AS n FROM delivered_orders WHERE since_launch=1 AND hour_band='Night' GROUP BY customer_id) "
-        "SELECT COUNT(*) AS tot, SUM(CASE WHEN n>=2 THEN 1 ELSE 0 END) AS rep FROM c"
+        "SELECT COUNT(*) AS tot, SUM(CASE WHEN n>=2 THEN 1 ELSE 0 END) AS rep FROM c",
+        engine=engine,
     ).iloc[0]
     assert q_map[8]["numeric"]["night_customers"] == int(sql_q8["tot"])
     assert q_map[8]["numeric"]["repeat_night_customers"] == int(sql_q8["rep"])
