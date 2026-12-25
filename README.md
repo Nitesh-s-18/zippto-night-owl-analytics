@@ -1,5 +1,7 @@
 # Zippto Night Owl — AI-Powered Business Intelligence & Profitability Analytics
 
+![CI](https://github.com/Nitesh-s-18/zippto-night-owl-analytics/actions/workflows/ci.yml/badge.svg)
+
 **India AI Open Round 2 — Data Analyst (Gen AI) Submission**
 
 An end-to-end, reproducible analytics, experimentation, forecasting, and decision-support platform evaluating Zippto's midnight-to-4 AM IST grocery delivery rollout across 4 cities (Bengaluru, Mumbai, Gurugram, Hyderabad) and its 8-week free-delivery A/B experiment on 42,000 assigned users.
@@ -68,19 +70,34 @@ An end-to-end, reproducible analytics, experimentation, forecasting, and decisio
 ├── notebooks/                   # Reproducible exploratory analysis notebook
 ├── reports/                     # cfo_memo.pdf, final_analysis_report.pdf, ai_judgment.md
 ├── scripts/run_all.py           # One-command full pipeline runner
-├── tests/test_pipeline.py       # 13 automated pytest checks
+├── tests/test_pipeline.py       # 13 core pipeline & SQL reconciliation tests
+├── tests/test_cloud_and_ai.py   # 13 SQL, fresh-cloud, cohort & AI routing tests
+├── docs/
+│   ├── architecture.md          # Mermaid data-lineage diagram & runtime contracts
+│   └── technical_walkthrough.md # Timed 20-minute evaluation script
+├── .github/workflows/ci.yml     # Automated CI (Python 3.11 & 3.12, pytest + AppTest)
 ├── requirements.txt
+├── requirements-dev.txt
 ├── .env.example
 └── .streamlit/config.toml
 ```
 
 ---
 
+## Documentation & Evaluation Guides
+- [System Architecture & Data Lineage](docs/architecture.md)
+- [20-Minute Technical Walkthrough Script](docs/technical_walkthrough.md)
+- [AI Methodology & Judgment Report](reports/ai_judgment.md)
+- [One-Page CFO Decision Memo (PDF)](reports/cfo_memo.pdf)
+- [Full Analysis Report (PDF)](reports/final_analysis_report.pdf)
+
+---
+
 ## Quick Start
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
+# 1. Install runtime (and optional dev/test) dependencies
+pip install -r requirements.txt -r requirements-dev.txt
 
 # 2. Run the end-to-end data pipeline, DB build, and analytics printout
 python -m scripts.run_all

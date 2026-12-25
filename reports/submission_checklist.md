@@ -15,6 +15,9 @@
 - [x] One-page CFO Decision Memo PDF (`reports/cfo_memo.pdf`) generated and verified.
 - [x] Full Public Analysis Report PDF (`reports/final_analysis_report.pdf`) generated and verified.
 - [x] AI Methodology & Judgment report (`reports/ai_judgment.md`) documenting two real, reproducible catches.
-- [x] Automated pytest suite (`tests/test_pipeline.py`) — 13/13 passing.
+- [x] Automated pytest suite (`tests/test_pipeline.py` + `tests/test_cloud_and_ai.py`) — 26/26 passing (SQL reconciliation for Q1–Q9 & Q12, fresh-cloud loading, unbiased cohorts, AI intent routing & refusal).
+- [x] GitHub Actions CI workflow (`.github/workflows/ci.yml`) validates Python 3.11 & 3.12 syntax, pytest, and all 10 Streamlit views via `AppTest`.
+- [x] Architecture & timed 20-minute technical walkthrough docs (`docs/architecture.md`, `docs/technical_walkthrough.md`).
 - [x] No API keys or secrets committed; `.env.example` and `.gitignore` configured.
-- [ ] **Manual User Step:** Push repository to public GitHub URL and deploy `dashboard/app.py` on Streamlit Community Cloud (no login required for viewers).
+- [x] Repository pushed to public GitHub (`Nitesh-s-18/zippto-night-owl-analytics`).
+- [ ] **Manual User Step:** Click Deploy on Streamlit Community Cloud (`main` → `dashboard/app.py`, no login required for viewers).
