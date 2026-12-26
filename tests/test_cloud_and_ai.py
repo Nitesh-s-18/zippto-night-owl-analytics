@@ -81,10 +81,20 @@ def test_sql_reconciles_q2_q4_q5_q6_q7_q9_q12(engine, q_map):
     assert np.isclose(sql_q7.iloc[0]["cmo"], q_map[7]["numeric"][0]["cm_per_order"], atol=0.02)
 
     # Q12: Experiment night orders per assigned user
+    # Pre-aggregated CTE avoids SQLite's 42,000 x 29,343 nested-loop scan
+    # while preserving exact ITT treatment/control denominators and totals.
     sql_q12 = run_sql(
-        "SELECT ea.experiment_group, COUNT(DISTINCT ea.customer_id) AS users, COUNT(o.order_id) AS orders "
-        "FROM experiment_assignment ea LEFT JOIN delivered_orders o "
-        "ON ea.customer_id = o.customer_id AND o.since_launch = 1 AND o.hour_band = 'Night' "
+        "WITH night_cnt AS ("
+        "    SELECT customer_id, COUNT(order_id) AS n_orders "
+        "    FROM delivered_orders "
+        "    WHERE since_launch = 1 AND hour_band = 'Night' "
+        "    GROUP BY customer_id"
+        ") "
+        "SELECT ea.experiment_group, "
+        "       COUNT(ea.customer_id) AS users, "
+        "       COALESCE(SUM(nc.n_orders), 0) AS orders "
+        "FROM experiment_assignment ea "
+        "LEFT JOIN night_cnt nc ON ea.customer_id = nc.customer_id "
         "GROUP BY ea.experiment_group",
         engine=engine,
     ).set_index("experiment_group")
