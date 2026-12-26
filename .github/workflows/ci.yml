@@ -34,7 +34,7 @@ jobs:
 
       - name: Run pytest suite (fresh-clone validation)
         run: |
-          pytest -v
+          python -m pytest -v
 
       - name: Smoke-test all 10 Streamlit dashboard views
         run: |
