@@ -20,4 +20,5 @@
 - [x] Architecture & timed 20-minute technical walkthrough docs (`docs/architecture.md`, `docs/technical_walkthrough.md`).
 - [x] No API keys or secrets committed; `.env.example` and `.gitignore` configured.
 - [x] Repository pushed to public GitHub (`Nitesh-s-18/zippto-night-owl-analytics`).
-- [ ] **Manual User Step:** Click Deploy on Streamlit Community Cloud (`main` → `dashboard/app.py`, no login required for viewers).
+- [x] Deployed to Streamlit Community Cloud: [https://zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app/](https://zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app/)
+- [ ] **Manual Pre-Submission Check:** Open the live URL in an **Incognito/Private browser window** to confirm judges can access it without logging in, and confirm the GitHub repo visibility is **Public**.

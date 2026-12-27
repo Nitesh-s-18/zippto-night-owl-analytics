@@ -9,8 +9,8 @@ AI tooling accelerated software engineering scaffolding and analytical iteration
 
 ## 2. How AI-Generated Code and Results Were Validated
 Every analytical claim passed three independent validation gates before inclusion:
-1. **Cross-engine SQL vs. Python reconciliation:** Automated assertions in `tests/test_pipeline.py` verify that Python calculations match raw SQL queries executed against the SQLAlchemy database (`delivered_orders`, `refunds`, `store_nights`).
-2. **Domain-invariant unit tests (13 automated tests):** Verified UTC/IST boundary conversion (`18:30Z` -> `00:00 IST` next day, no double-shift on `app` timestamps), strict `00:00 <= hour < 04:00` night window, zero duplicates/test orders in delivered data, negative refund linkage, contribution margin formula accuracy, and synthetic **zero-order store-night** inclusion.
+1. **Cross-engine SQL vs. Python reconciliation:** Automated assertions in `tests/test_pipeline.py` and `tests/test_cloud_and_ai.py` verify that Python calculations match raw SQL queries executed against the SQLAlchemy database (`delivered_orders`, `refunds`, `store_nights`, `experiment_assignment`) across Q1–Q9 and Q12.
+2. **Domain-invariant & regression unit tests (26 automated tests):** Verified UTC/IST boundary conversion (`18:30Z` -> `00:00 IST` next day, no double-shift on `app` timestamps), strict `00:00 <= hour < 04:00` night window, zero duplicates/test orders in delivered data, negative refund linkage, contribution margin formula accuracy, synthetic **zero-order store-night** inclusion, fresh-cloud loading without gitignored CSVs, unbiased cross-day cohorts, and grounded AI assistant intent routing & out-of-scope refusal.
 3. **Manual sanity auditing on edge cases:** Inspecting raw row slices, timestamp deltas, cross-table foreign keys, and cohort definitions whenever a statistical output looked suspiciously extreme.
 
 ## 3. Real AI Mistakes Caught and Corrected During Development

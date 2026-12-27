@@ -1,8 +1,11 @@
 # Zippto Night Owl — AI-Powered Business Intelligence & Profitability Analytics
 
 ![CI](https://github.com/Nitesh-s-18/zippto-night-owl-analytics/actions/workflows/ci.yml/badge.svg)
+[![Live Dashboard](https://img.shields.io/badge/Streamlit-Live_Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app/)
 
 **India AI Open Round 2 — Data Analyst (Gen AI) Submission**
+
+**Live Dashboard:** [zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app](https://zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app/)
 
 An end-to-end, reproducible analytics, experimentation, forecasting, and decision-support platform evaluating Zippto's midnight-to-4 AM IST grocery delivery rollout across 4 cities (Bengaluru, Mumbai, Gurugram, Hyderabad) and its 8-week free-delivery A/B experiment on 42,000 assigned users.
 
@@ -105,8 +108,8 @@ python -m scripts.run_all
 # 3. Regenerate both PDF reports
 python -m src.reports.generate_pdfs
 
-# 4. Run automated validation tests
-pytest -v
+# 4. Run automated validation tests (26 tests)
+python -m pytest -v
 
 # 5. Launch the interactive dashboard
 streamlit run dashboard/app.py
@@ -120,6 +123,7 @@ Copy `.env.example` to `.env` and add `GEMINI_API_KEY` if you want LLM synthesis
 | Setting | Value |
 |---|---|
 | Platform | Streamlit Community Cloud ([share.streamlit.io](https://share.streamlit.io)) |
+| Live URL | [https://zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app/](https://zippto-night-owl-analytics-47jx6tt2xfj2q2efsrphps.streamlit.app/) |
 | Repository | `Nitesh-s-18/zippto-night-owl-analytics` |
 | Branch | `main` |
 | Main file path | `dashboard/app.py` |
