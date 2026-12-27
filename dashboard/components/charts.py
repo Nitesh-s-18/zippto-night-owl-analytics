@@ -2,6 +2,10 @@
 
 import plotly.graph_objects as go
 
+from src.utils.formatting import fmt_inr, fmt_inr_exact
+
+__all__ = ["PALETTE", "CITY_COLORS", "style_fig", "fmt_inr", "fmt_inr_exact"]
+
 PALETTE = {
     "navy": "#0F172A",
     "blue": "#2563EB",
@@ -41,19 +45,3 @@ def style_fig(fig: go.Figure, title: str = "", height: int = 360, yaxis_title: s
         yaxis=dict(title=yaxis_title, gridcolor="#F1F5F9", zerolinecolor="#CBD5E1"),
     )
     return fig
-
-
-def fmt_inr(val: float, decimals: int = 0) -> str:
-    """Format INR currency compactly or full."""
-    sign = "-" if val < 0 else ""
-    v = abs(val)
-    if v >= 1e7:
-        return f"{sign}₹{v/1e7:.2f} Cr"
-    if v >= 1e5:
-        return f"{sign}₹{v/1e5:.2f} L"
-    return f"{sign}₹{v:,.{decimals}f}"
-
-
-def fmt_inr_exact(val: float, decimals: int = 2) -> str:
-    sign = "-" if val < 0 else ""
-    return f"{sign}₹{abs(val):,.{decimals}f}"

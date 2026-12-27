@@ -29,7 +29,7 @@ flowchart LR
         D3["experiments/analysis.py<br/>SRM, ITT, Bootstrap, Novelty"]
         D4["cross_day.py<br/>Unbiased DiD Cohorts"]
         D5["forecasting/demand.py<br/>Holt-Winters vs Naive"]
-        D6["ai/assistant.py<br/>Grounded Gemini / Fallback"]
+        D6["ai/{assistant,gemini_client,<br/>fallback_engine}.py"]
     end
 
     subgraph Delivery["Consumption Layer"]
@@ -49,7 +49,8 @@ flowchart LR
 2. **Immutable Raw Layer:** Original files in `data/raw/` and the source zip archive are never mutated.
 3. **Guaranteed Store-Night Inclusion:** Night store fixed cost (₹2,300/store-night) is constructed via a complete `night_enabled stores × post-launch dates` cross-join (`LEFT JOIN` + `COALESCE`), so zero-order store-nights are never dropped even on sparser datasets.
 4. **PostgreSQL Portability + Zero-Config Cloud Startup:** Analytical SQL queries in `sql/` are PostgreSQL-compatible, while the deployed Streamlit dashboard runs directly on tracked Parquet files without requiring a running PostgreSQL server. `src/database/db.py` auto-initializes SQLite locally when `DATABASE_URL` is unset.
-5. **Strict AI Grounding:** `src/ai/assistant.py` retrieves verified JSON metrics *before* invoking Gemini (if `GEMINI_API_KEY` is configured via env or `st.secrets`) and automatically falls back to a deterministic responder that refuses out-of-scope fabrication.
+5. **Strict AI Grounding:** `src/ai/assistant.py` orchestrates verified JSON metric retrieval *before* delegating to `src/ai/gemini_client.py` (when `GEMINI_API_KEY` is configured via `src/utils/secrets.py`) and automatically falls back to `src/ai/fallback_engine.py`, refusing out-of-scope fabrication.
+6. **Shared Validation & Formatting:** `src/cleaning/validation.py` owns post-cleaning invariants shared by the pipeline and the Data Quality view, and `src/utils/formatting.py` centralizes INR display formatting reused by dashboard components.
 
 ## Key Runtime Contracts
 | Layer | Location | Guarantee |

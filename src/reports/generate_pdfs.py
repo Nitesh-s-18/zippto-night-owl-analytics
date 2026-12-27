@@ -10,13 +10,11 @@ import io
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import cm, mm
+from reportlab.lib.units import cm
 from reportlab.platypus import (
     HRFlowable,
     Image,
@@ -36,7 +34,6 @@ from src.analytics.core import (
     compute_hourly_economics,
     compute_kpis,
     load_processed_data,
-    unit_economics_breakdown,
 )
 from src.analytics.questions import answer_all_12_questions
 from src.analytics.cross_day import analyze_cross_day_behaviour

@@ -1,25 +1,24 @@
 """SQLAlchemy database builder (SQLite local store + PostgreSQL-compatible SQL queries)."""
 
-import os
-from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
 import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.config import DB_PATH, PROCESSED_DIR, ensure_dirs
+from src.utils.secrets import get_config_value
 
 
 def get_engine(db_url: str | None = None) -> Engine:
     """Return a SQLAlchemy engine.
 
-    Uses `DATABASE_URL` environment variable if configured (e.g. PostgreSQL),
-    otherwise defaults to a local SQLite database at `data/processed/zippto_night_owl.db`.
-    No credentials are hardcoded.
+    Uses `DATABASE_URL` environment variable or Streamlit secret if configured
+    (e.g. PostgreSQL), otherwise defaults to local SQLite at
+    `data/processed/zippto_night_owl.db`. No credentials are hardcoded.
     """
     ensure_dirs()
-    env_url = os.getenv("DATABASE_URL", "").strip()
+    env_url = get_config_value("DATABASE_URL", "")
     url = db_url or env_url or f"sqlite:///{DB_PATH.as_posix()}"
     try:
         return create_engine(url, future=True)
@@ -31,7 +30,7 @@ def get_engine(db_url: str | None = None) -> Engine:
 
 def ensure_database(db_url: str | None = None) -> Engine:
     """Ensure the SQLite database exists and is populated when running without PostgreSQL."""
-    env_url = os.getenv("DATABASE_URL", "").strip()
+    env_url = get_config_value("DATABASE_URL", "")
     if db_url or env_url:
         return get_engine(db_url or env_url)
     if not DB_PATH.exists():

@@ -5,7 +5,6 @@ SQL query from sql/business_questions.sql plus business interpretation.
 """
 
 from typing import Any, Dict, List
-import pandas as pd
 
 from src.analytics.core import compute_kpis, unit_economics_breakdown
 

@@ -1,6 +1,6 @@
 """Reusable global filter sidebar widget."""
 
-from typing import Dict, List
+from typing import Dict
 import pandas as pd
 import streamlit as st
 

@@ -57,18 +57,29 @@ An end-to-end, reproducible analytics, experimentation, forecasting, and decisio
 ├── src/
 │   ├── config.py                # Paths, launch timestamp, city map, cost loader
 │   ├── ingestion/loader.py      # Explicit-dtype raw loaders
-│   ├── cleaning/pipeline.py     # Cleaning pipeline & DQ audit generator
+│   ├── cleaning/
+│   │   ├── pipeline.py          # Deterministic cleaning & DQ audit generator
+│   │   └── validation.py        # Post-cleaning invariants & shared UI gates
 │   ├── database/db.py           # SQLAlchemy DB builder (SQLite / PostgreSQL)
-│   ├── analytics/               # Single source of truth (core, questions, cross_day)
+│   ├── analytics/
+│   │   ├── core.py              # Single source of truth (KPIs, P&L, break-even)
+│   │   ├── questions.py         # Q01–Q12 answers & SQL mapping
+│   │   └── cross_day.py         # Unbiased cross-day cohort & DiD analysis
 │   ├── experiments/analysis.py  # Statistical A/B testing & novelty check
 │   ├── forecasting/demand.py    # 4-week demand forecast & holdout validation
-│   ├── ai/assistant.py          # Grounded Gemini + deterministic AI assistant
+│   ├── ai/
+│   │   ├── assistant.py         # Context assembly & LLM/fallback orchestrator
+│   │   ├── gemini_client.py     # Isolated optional Gemini API client
+│   │   └── fallback_engine.py   # Deterministic grounded responder
+│   ├── utils/
+│   │   ├── secrets.py           # Centralized env / st.secrets lookup
+│   │   └── formatting.py        # Shared INR formatting helpers
 │   └── reports/generate_pdfs.py # ReportLab + Matplotlib PDF generator
 ├── dashboard/
 │   ├── app.py                   # Streamlit entry point (10 enterprise views)
 │   ├── styles/theme.py          # Custom enterprise CSS
 │   ├── components/              # Global filters & Plotly styling helpers
-│   └── views/                   # Modular page renderers
+│   └── views/                   # Modular page renderers (avoids Streamlit auto-pages conflict)
 ├── sql/                         # PostgreSQL-compatible SQL (schema, cleaning, UE, exp, Q1–12)
 ├── notebooks/                   # Reproducible exploratory analysis notebook
 ├── reports/                     # cfo_memo.pdf, final_analysis_report.pdf, ai_judgment.md

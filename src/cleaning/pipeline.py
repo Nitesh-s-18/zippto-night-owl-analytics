@@ -32,6 +32,7 @@ from src.config import (
     TIMEZONE,
     ensure_dirs,
 )
+from src.cleaning.validation import validate_cleaned_tables
 from src.ingestion.loader import load_raw_tables
 
 
@@ -331,12 +332,8 @@ def run_cleaning_pipeline(
     refunds["orig_created_at_ist_str"] = refunds["orig_created_at_ist"].dt.strftime("%Y-%m-%d %H:%M:%S")
     cancelled["created_at_ist_str"] = cancelled["created_at_ist"].dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    # Validate key invariants
-    assert delivered["order_id"].nunique() == len(delivered), "Duplicate order_ids remain in delivered!"
-    assert (delivered["is_test"]).sum() == 0, "Test orders remain in delivered!"
-    assert (delivered["status"] == "DELIVERED").all(), "Non-delivered orders in delivered table!"
-    assert (delivered["customer_id"].isin(customers["customer_id"])).all(), "Unmatched customer_id in delivered!"
-    assert unmatched_refunds == 0, f"Unmatched refunds: {unmatched_refunds}"
+    # Validate key post-cleaning invariants via centralized validation module
+    validate_cleaned_tables(delivered, customers, unmatched_refunds)
 
     total_expected_store_cost = float(len(store_nights) * night_store_cost_per_night)
     total_allocated_store_cost = float(delivered["allocated_night_store_cost"].sum())

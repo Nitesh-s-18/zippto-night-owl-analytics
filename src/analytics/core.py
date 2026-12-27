@@ -4,7 +4,7 @@ Both the Streamlit dashboard, SQL reconciliation, automated tests, PDF reports,
 and AI Data Assistant import metrics from this module so numbers never drift.
 """
 
-from typing import Dict, Iterable, List, Optional, Tuple, Any
+from typing import Any, Dict, Iterable, List, Optional
 import json
 import numpy as np
 import pandas as pd

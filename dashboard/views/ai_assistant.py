@@ -1,10 +1,10 @@
 """View 9: Bonus Module 3 — Grounded AI Data Assistant."""
 
-import os
 import pandas as pd
 import streamlit as st
 
-from src.ai.assistant import _get_config_value, ask_data_assistant, build_grounded_context
+from src.ai.assistant import ask_data_assistant, build_grounded_context
+from src.utils.secrets import get_config_value
 from dashboard.styles.theme import page_header
 
 
@@ -19,7 +19,7 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
         "Ask business questions in plain English. Every figure is retrieved live from Zippto's verified SQL/Python analytical layer — zero fabricated metrics.",
     )
 
-    api_key = _get_config_value("GEMINI_API_KEY", "")
+    api_key = get_config_value("GEMINI_API_KEY", "")
     if api_key:
         st.success("Connected to **Gemini API** (strictly grounded in verified JSON metrics; auto-falls back if API is unavailable).")
     else:

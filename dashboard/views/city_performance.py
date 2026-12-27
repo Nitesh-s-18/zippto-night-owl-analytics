@@ -6,7 +6,7 @@ import streamlit as st
 
 from src.analytics.core import compute_city_night_vs_day, unit_economics_breakdown
 from dashboard.styles.theme import kpi_card, page_header
-from dashboard.components.charts import CITY_COLORS, PALETTE, fmt_inr, fmt_inr_exact, style_fig
+from dashboard.components.charts import CITY_COLORS, fmt_inr, fmt_inr_exact, style_fig
 
 
 def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:

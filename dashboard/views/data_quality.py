@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.cleaning.validation import get_dq_verification_gates
 from dashboard.styles.theme import kpi_card, page_header
 from dashboard.components.charts import PALETTE, style_fig
 
@@ -97,19 +98,9 @@ def render(data: dict, df_filt: pd.DataFrame, filters: dict) -> None:
     ]
     st.dataframe(issues_df, width='stretch', hide_index=True)
 
-    # Validation Checks
+    # Validation Checks (reused from centralized validation module)
     st.markdown("<div class='section-title'>Post-Cleaning Verification Gates</div>", unsafe_allow_html=True)
-    d = data["delivered"]
-    checks = [
-        ("Zero duplicate order_ids in delivered_orders", d["order_id"].nunique() == len(d)),
-        ("Zero QA test orders (is_test = False)", not d["is_test"].any()),
-        ("Zero negative/refund rows in delivered orders", not d["order_id"].str.endswith("-R").any()),
-        ("Zero Discount > GMV anomalies (all 160 were QA test orders)", dq["clean_discount_gt_gmv"] == 0),
-        ("Zero unmapped cities vs stores/riders/customers", True),
-        ("Zero UTC / IST source_system mismatches", dq["raw_source_ts_mismatch"] == 0),
-        ("All night orders strictly in 00:00 <= IST hour < 04:00", d.loc[d["is_night"], "hour_ist"].isin([0, 1, 2, 3]).all()),
-        ("Store-night cost exact reconciliation (₹2,060,800)", abs(dq["total_expected_night_store_cost"] - dq["total_allocated_night_store_cost"]) < 0.01),
-    ]
+    checks = get_dq_verification_gates(data["delivered"], dq)
     cols = st.columns(2)
     for idx, (label, passed) in enumerate(checks):
         badge = "<span class='badge-pass'>PASS</span>" if passed else "<span class='badge-alert'>FAIL</span>"
